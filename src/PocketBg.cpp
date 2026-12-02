@@ -172,6 +172,22 @@ namespace
     // Async Execute() would race the CREATE below, so this one blocks.
     bool g_dbReady = false;
 
+    // Does mod_pocket_bg have owner_guid?
+    //
+    // This must NOT be a `SELECT owner_guid FROM mod_pocket_bg`. The database
+    // layer treats ER_BAD_FIELD_ERROR and ER_NO_SUCH_TABLE as fatal and calls
+    // ABORT() on them, so probing that way aborts the server on any table
+    // created before the column existed. INFORMATION_SCHEMA lookups and
+    // `SHOW COLUMNS` never raise either errno, so they are safe to ask.
+    bool HasOwnerColumn()
+    {
+        return CharacterDatabase.Query(
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() "
+            "AND TABLE_NAME = 'mod_pocket_bg' "
+            "AND COLUMN_NAME = 'owner_guid'") != nullptr;
+    }
+
     void EnsureTable()
     {
         if (g_dbReady)
@@ -184,11 +200,7 @@ namespace
             "`armed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP"
             ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-        // Tables created by an older version have no owner column. Adding it is
-        // idempotent enough on MySQL 8 / MariaDB: a duplicate-column error just
-        // means it is already there.
-        if (!CharacterDatabase.Query(
-                "SELECT `owner_guid` FROM `mod_pocket_bg` LIMIT 1"))
+        if (!HasOwnerColumn())
         {
             CharacterDatabase.DirectExecute(
                 "ALTER TABLE `mod_pocket_bg` "
