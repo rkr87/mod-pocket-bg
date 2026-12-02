@@ -1,0 +1,70 @@
+###############################################################################
+# mod-pocket-bg — per-bot "pocket mode" for battlegrounds
+#
+# Every default below is also built into the code, so this file is optional.
+#
+#     .pocket on [name]     turn pocket mode on (one bot, or your whole party)
+#     .pocket off <name>    turn it off
+#     .pocket               list what is on
+#     .pocket debug [name]  why a bot is or is not behaving
+#
+# The setting is stored per character, so it survives relogs and restarts.
+###############################################################################
+
+# Master switch for the whole module.
+# Default: 1
+PocketBg.Enable = 1
+
+# How often each bot is re-checked, in milliseconds. Minimum 250; there is no
+# reason to go below 1000.
+# Default: 1000
+PocketBg.CheckIntervalMs = 1000
+
+# How often the "not in my subgroup" warning repeats, in milliseconds. Minimum
+# 5000.
+# Default: 30000
+PocketBg.SubgroupWarnIntervalMs = 30000
+
+# Limit cures to you, the bot itself, and other pocket bots. Everyone else in
+# the group is left uncured.
+# Default: 1
+PocketBg.RestrictDispelsToMaster = 1
+
+# Treat every other group member as though they were not grouped: no heals,
+# cures, buffs or resurrections aimed at them. You, the bot itself, your pets
+# and other pocket bots are unaffected.
+# Default: 1
+PocketBg.IgnoreOtherPartyMembers = 1
+
+# Outer edge of the follow band, in yards. Beyond this the bot walks back in.
+# Between the min and max it does not move at all.
+# Default: 30
+PocketBg.FollowMaxDistance = 30
+
+# Inner edge of the follow band, in yards. Closer than this and it steps back
+# out. Keep it under your smallest heal range.
+# Default: 8
+PocketBg.FollowMinDistance = 8
+
+# Whisper you when something is actually wrong (can't reach you, can't cast),
+# and again when it clears. Silent otherwise.
+# Default: 1
+PocketBg.ReportIssues = 1
+
+# Minimum gap between those whispers, in milliseconds. Only stops flapping.
+# Default: 6000
+PocketBg.ReportIssuesMinIntervalMs = 6000
+
+# Use Hand of Freedom instead of cleansing a snare off you, when it is off
+# cooldown. Otherwise the cleanse goes ahead.
+# Default: 1
+PocketBg.HandOfFreedomOverSlow = 1
+
+# Dismount when it is in range, you are in combat, and you are on foot. That is
+# the only case - otherwise stock playerbots decides, including while you are
+# mounted yourself.
+# Default: 1
+PocketBg.DismountToHeal = 1
+
+# Always on, not configurable: Unstable Affliction and Vampiric Touch are never
+# cleansed - dispelling them damages and (for UA) silences the dispeller.
